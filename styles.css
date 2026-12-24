@@ -348,9 +348,28 @@ select {
 }
 
 .stat-strip {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
   font-size: 12.5px;
   color: var(--ink-secondary);
   white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+
+.stat-strip:hover {
+  background: var(--bg-hover);
+  border-color: var(--line);
+}
+
+.stat-strip.is-active {
+  background: var(--bg-zone);
+  border-color: var(--line-strong);
 }
 
 .stat-strip strong {
@@ -1099,6 +1118,8 @@ select {
   font-size: 12px;
   color: var(--ink-muted);
   letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: visible;
 }
 
 .tt-day-col {
@@ -1278,6 +1299,35 @@ select {
   color: var(--ink-muted);
 }
 
+/* Minimal Repository & Feedback Footer inside .tt-scroll */
+.tt-footer {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tt-footer-line {
+  word-break: break-word;
+}
+
+.tt-footer a {
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  transition: color 0.1s ease;
+}
+
+.tt-footer a:hover {
+  color: var(--ink-primary);
+}
+
 /* Detail Drawer Overlay (Strict Swiss Border, Zero Shadow) */
 .detail-overlay {
   position: absolute;
@@ -1383,22 +1433,260 @@ select {
 @media (max-width: 860px) {
   html,
   body {
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
     height: auto;
   }
   .workspace {
     flex-direction: column;
     height: auto;
+    overflow: visible;
   }
   .left-pane {
     width: 100%;
+    min-width: 0;
     max-width: none;
-    height: 62vh;
+    height: 50vh;
+    min-height: 320px;
     border-right: none;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
   }
   .right-pane {
     height: auto;
-    min-height: 70vh;
+    min-height: 60vh;
+  }
+}
+
+/* Mobile Top-Bottom Split Screen (<= 768px) */
+@media (max-width: 768px) {
+  :root {
+    --tt-axis-w: 52px;
+  }
+
+  .topbar {
+    min-height: 0;
+    padding: 8px 12px;
+    gap: 6px 8px;
+  }
+
+  .topbar .divider-v,
+  .tt-toolbar .divider-v {
+    display: none;
+  }
+
+  .topbar-left {
+    width: 100%;
+    gap: 6px 10px;
+  }
+
+  .brand {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .selector-group {
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .selector-group:has(#majorSelect) {
+    flex: 1 1 200px;
+  }
+
+  .selector-group #majorSelect {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .seg-btn {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .topbar-right {
+    width: 100%;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    justify-content: space-between;
+    gap: 6px 8px;
+  }
+
+  .stat-strip {
+    height: 28px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  .topbar-right .btn {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  /* Upper split pane: Course Catalog */
+  .left-pane {
+    height: 46vh;
+    min-height: 310px;
+    max-height: 440px;
+  }
+
+  .filter-panel {
+    padding: 9px 12px;
+    gap: 7px;
+  }
+
+  .text-input {
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .tier-tabs {
+    gap: 4px;
+  }
+
+  .tier-btn {
+    height: 26px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+
+  .subcat-row {
+    padding-top: 6px;
+    gap: 4px;
+  }
+
+  .filter-subrow {
+    gap: 6px 10px;
+  }
+
+  .cap-bar {
+    padding-top: 6px;
+    gap: 4px 10px;
+  }
+
+  .course-list {
+    padding: 6px 10px 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tier-section-header {
+    top: -6px;
+    margin: 6px -10px 6px;
+    padding: 8px 12px;
+  }
+
+  .tier-section-header:first-child {
+    margin-top: -6px;
+  }
+
+  .course-group-head {
+    padding: 11px 12px;
+  }
+
+  .section-row {
+    padding: 10px 12px;
+  }
+
+  .section-row.is-chosen {
+    padding-left: 10px;
+  }
+
+  /* Lower split pane: Swiss Timetable */
+  .right-pane {
+    min-height: 0;
+  }
+
+  .tt-toolbar {
+    padding: 8px 12px;
+    gap: 6px 8px;
+  }
+
+  .tt-toolbar-left,
+  .tt-toolbar-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px 8px;
+  }
+
+  .tt-metrics {
+    flex: 1 0 100%;
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  .tt-toolbar-right .btn {
+    flex: 1 1 0;
+  }
+
+  .tt-scroll {
+    padding: 10px 12px 22px;
+    overflow: visible;
+  }
+
+  .tt-grid-wrap {
+    min-width: 0;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tt-grid-wrap .tt-header,
+  .tt-grid-wrap .tt-body {
+    min-width: 520px;
+  }
+
+  .tt-grid-wrap.is-7day .tt-header,
+  .tt-grid-wrap.is-7day .tt-body {
+    min-width: 680px;
+  }
+
+  .tt-corner,
+  .tt-day-head {
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+
+  .tt-block {
+    padding: 4px 5px;
+  }
+
+  .tt-block-name {
+    font-size: 12px;
+  }
+
+  .unscheduled-item {
+    min-width: 0;
+    flex: 1 1 100%;
+    border-right: none;
+  }
+
+  .tt-footer {
+    margin-top: 16px;
+    padding-top: 10px;
+  }
+
+  /* Viewport-anchored Swiss Detail Drawer on Mobile */
+  .detail-overlay {
+    position: fixed;
+    inset: 0;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+    z-index: 50;
+  }
+
+  .detail-panel {
+    width: 100%;
+    max-height: 82vh;
+  }
+
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    text-align: center;
   }
 }

@@ -24,6 +24,7 @@
   ];
 
   const ELECTIVE_SUBCAT_MAP = new Map(ELECTIVE_SUBCATS.map((x) => [x.id, x]));
+  const ALL_TIERS = ["required", "conditional", "major_elective", "public_elective", "other"];
 
   // Application State
   const state = {
@@ -42,7 +43,8 @@
     // Selected sections: Map<sectionCode, { section, labId, exerciseOptId }>
     selected: new Map(),
     expandedGroups: new Set(),
-    collapsedTiers: new Set(), // 1st-level folders: 'required', 'conditional', 'major_elective', 'public_elective', 'other'
+    collapsedTiers: new Set(ALL_TIERS), // 1st-level folders collapsed by default for clean initial view
+    savedAllCollapsedTiers: null, // Snapshot of user's collapsedTiers when leaving 'all' tab
     expandedSubCats: new Set(), // 2nd-level folders inside 公共选修 (collapsed by default so left pane stays tidy!)
     peSportFilter: {}, // baseCode -> sport string or ""
 
@@ -55,11 +57,13 @@
   const dom = {
     gradeControl: document.getElementById("gradeControl"),
     majorSelect: document.getElementById("majorSelect"),
+    topStats: document.getElementById("topStats"),
     statCount: document.getElementById("statCount"),
     statCredits: document.getElementById("statCredits"),
     statStatus: document.getElementById("statStatus"),
     toggleExercise: document.getElementById("toggleExercise"),
     btnClearAll: document.getElementById("btnClearAll"),
+    leftPane: document.querySelector(".left-pane"),
 
     searchInput: document.getElementById("searchInput"),
     btnClearSearch: document.getElementById("btnClearSearch"),
@@ -340,6 +344,36 @@
     dom.tierTabs.querySelectorAll(".tier-btn").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-tier") === state.tierFilter);
     });
+    if (dom.topStats) {
+      dom.topStats.classList.toggle("is-active", state.tierFilter === "selected");
+    }
+  }
+
+  function setTierFilter(nextTier) {
+    const prevTier = state.tierFilter;
+    if (prevTier === "all" && nextTier !== "all") {
+      state.savedAllCollapsedTiers = new Set(state.collapsedTiers);
+    }
+    state.tierFilter = nextTier;
+    if (nextTier === "all") {
+      if (state.savedAllCollapsedTiers) {
+        state.collapsedTiers = new Set(state.savedAllCollapsedTiers);
+        state.savedAllCollapsedTiers = null;
+      }
+      state.electiveSubFilter = "";
+    } else {
+      if (nextTier !== "public_elective") {
+        state.electiveSubFilter = "";
+      }
+      if (nextTier === "selected") {
+        state.collapsedTiers.clear();
+      } else {
+        state.collapsedTiers.delete(nextTier);
+      }
+    }
+    syncTierButtons();
+    renderElectiveSubTabs();
+    renderCourseList();
   }
 
   // ---------- Render Manual Course Selection List ----------
@@ -443,7 +477,7 @@
     };
     const TIER_LABELS = {
       required: "本年级专业必修 / 公共必修",
-      conditional: "条件必修（因人而异，按实际修读情况勾选）",
+      conditional: "条件必修（因人而异，按实际修读情况选择）",
       major_elective: "专业选修 / 跨专业推荐",
       public_elective: "公共选修（含细分目录）",
       other: "跨年级 / 跨专业课程",
@@ -475,6 +509,10 @@
     let currentSubCat = null;
     let inSubTree = false;
     state._lastVisibleGroupCodes = groupsArr.map((g) => g.baseCode);
+    state._lastVisibleTiers = Array.from(new Set(groupsArr.map((g) => g.tier)));
+    state._lastVisibleSubCats = Array.from(
+      new Set(groupsArr.filter((g) => g.tier === "public_elective" && g.subCatId).map((g) => g.subCatId))
+    );
 
     const closeSubTreeIfOpen = () => {
       if (inSubTree) {
@@ -1111,15 +1149,18 @@
 
     dom.tierTabs.querySelectorAll(".tier-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.tierFilter = btn.getAttribute("data-tier");
-        if (state.tierFilter !== "public_elective") {
-          state.electiveSubFilter = "";
-        }
-        syncTierButtons();
-        renderElectiveSubTabs();
-        renderCourseList();
+        setTierFilter(btn.getAttribute("data-tier"));
       });
     });
+
+    if (dom.topStats) {
+      dom.topStats.addEventListener("click", () => {
+        setTierFilter("selected");
+        if (window.innerWidth <= 768 && dom.leftPane) {
+          dom.leftPane.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
 
     dom.toggleHideConflict.addEventListener("change", () => {
       state.hideConflict = dom.toggleHideConflict.checked;
@@ -1136,14 +1177,14 @@
     });
 
     dom.btnExpandAll.addEventListener("click", () => {
-      state.collapsedTiers.clear();
-      ELECTIVE_SUBCATS.forEach((sc) => state.expandedSubCats.add(sc.id));
-      (state._lastVisibleGroupCodes || []).forEach((b) => state.expandedGroups.add(b));
+      (state._lastVisibleTiers || ALL_TIERS).forEach((t) => state.collapsedTiers.delete(t));
+      (state._lastVisibleSubCats || []).forEach((sc) => state.expandedSubCats.add(sc));
       renderCourseList();
     });
     dom.btnCollapseAll.addEventListener("click", () => {
-      state.expandedGroups.clear();
+      ALL_TIERS.forEach((t) => state.collapsedTiers.add(t));
       state.expandedSubCats.clear();
+      state.expandedGroups.clear();
       renderCourseList();
     });
 

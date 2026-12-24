@@ -257,7 +257,8 @@ window.TimetableView = (function () {
     const days = window.ACADEMIC_RULES.DAYS.slice(0, daysCount);
     const { tops, heights, totalHeight } = computePeriodOffsets();
 
-    const gridCols = `82px repeat(${daysCount}, minmax(0, 1fr))`;
+    const gridCols = `var(--tt-axis-w, 82px) repeat(${daysCount}, minmax(0, 1fr))`;
+    container.classList.toggle("is-7day", daysCount === 7);
 
     let html = `<div class="tt-header" style="grid-template-columns:${gridCols}">`;
     html += `<div class="tt-corner mono">节次</div>`;

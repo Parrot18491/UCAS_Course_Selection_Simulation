@@ -231,7 +231,7 @@ window.ACADEMIC_RULES = (function () {
         baseCode: "B15GB004H",
         name: "大学英语IV",
         tag: "未修需选",
-        reason: "上一学期未修的需要修读（已修完的同学无需勾选）",
+        reason: "上一学期未修的需要修读（已修完的同学无需选择）",
         defaultSelected: true,
       });
 
@@ -241,7 +241,7 @@ window.ACADEMIC_RULES = (function () {
           baseCode: "B09GB003H",
           name: "人工智能导引",
           tag: "AI公必",
-          reason: "计算机/网安专业 AI 公共必修课（如已修读可取消勾选）",
+          reason: "计算机/网安专业 AI 公共必修课（如已修读可不选）",
           defaultSelected: true,
         });
       } else if (majorId !== "ai") {
@@ -249,7 +249,7 @@ window.ACADEMIC_RULES = (function () {
           baseCode: "B25GB001H",
           name: "人工智能通识",
           tag: "AI公必",
-          reason: "本专业 AI 公共必修课（如已修读可取消勾选；按专业植入分班，有余额可调）",
+          reason: "本专业 AI 公共必修课（如已修读可不选；按专业植入分班，有余额可调）",
           defaultSelected: true,
         });
       }

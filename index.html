@@ -30,13 +30,13 @@
     </div>
 
     <div class="topbar-right">
-      <div class="stat-strip mono" id="topStats">
+      <button type="button" class="stat-strip mono" id="topStats" title="点击切换到「已选」查看或退选课程">
         <span><strong id="statCount">0</strong> 门</span>
         <span class="dot">·</span>
         <span><strong id="statCredits">0.0</strong> 学分</span>
         <span class="dot">·</span>
         <span id="statStatus" class="status-ok">无冲突</span>
-      </div>
+      </button>
 
       <div class="divider-v"></div>
 
@@ -151,6 +151,16 @@
           <div class="unscheduled-label mono">实践环节 / 非固定常规节次</div>
           <div class="unscheduled-items" id="unscheduledItems"></div>
         </div>
+
+        <!-- Minimal Repository & Feedback Footer (excluded from PNG export) -->
+        <footer class="tt-footer">
+          <div class="tt-footer-line">
+            开源仓库 · GitHub：<a href="https://github.com/Parrot18491/UCAS_Course_Selection_Simulation" target="_blank" rel="noopener" class="mono">Parrot18491/UCAS_Course_Selection_Simulation</a>
+          </div>
+          <div class="tt-footer-line">
+            <a href="https://github.com/Parrot18491/UCAS_Course_Selection_Simulation/issues" target="_blank" rel="noopener">欢迎就网站风格更改、功能添加提出建议！</a>
+          </div>
+        </footer>
       </div>
 
       <!-- Selected Course Detail Drawer (Bordered Swiss Drawer, zero shadow) -->
