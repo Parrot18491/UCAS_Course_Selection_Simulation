@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UCAS 模拟选课系统 · 2026–2027 春季学期</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Hairline Control Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-mark">UCAS</span>
+        <span class="brand-title">模拟选课</span>
+        <span class="brand-term mono">2026–2027 春</span>
+      </div>
+
+      <div class="divider-v"></div>
+
+      <div class="selector-group" aria-label="年级筛选">
+        <span class="field-label">年级</span>
+        <div class="seg-control" id="gradeControl"></div>
+      </div>
+
+      <div class="selector-group" aria-label="专业筛选">
+        <span class="field-label">专业</span>
+        <select id="majorSelect" class="select-input"></select>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="stat-strip mono" id="topStats">
+        <span><strong id="statCount">0</strong> 门</span>
+        <span class="dot">·</span>
+        <span><strong id="statCredits">0.0</strong> 学分</span>
+        <span class="dot">·</span>
+        <span id="statStatus" class="status-ok">无冲突</span>
+      </div>
+
+      <div class="divider-v"></div>
+
+      <label class="inline-check" title="将课程开设表第22页的习题课纳入课表显示与时间冲突检测">
+        <input type="checkbox" id="toggleExercise" checked />
+        <span>计入习题课</span>
+      </label>
+
+      <button type="button" class="btn btn-ghost" id="btnClearAll" title="清空当前已选课程">清空</button>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Swiss Split Workspace -->
+  <main class="workspace">
+    <!-- LEFT PANE: Course Selection -->
+    <aside class="left-pane">
+      <!-- Search & Filter Bar -->
+      <div class="filter-panel">
+        <div class="search-row">
+          <input
+            type="text"
+            id="searchInput"
+            class="text-input"
+            placeholder="搜索课程名、运动项目、编码、教师或院系..."
+            autocomplete="off"
+          />
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClearSearch" hidden>清除</button>
+        </div>
+
+        <!-- Primary Course Category Tabs -->
+        <div class="tier-tabs" id="tierTabs">
+          <button type="button" class="tier-btn active" data-tier="all">全部适用</button>
+          <button type="button" class="tier-btn" data-tier="required">必修</button>
+          <button type="button" class="tier-btn" data-tier="conditional">可选必修</button>
+          <button type="button" class="tier-btn" data-tier="major_elective">专业选修</button>
+          <button type="button" class="tier-btn" data-tier="public_elective">公共选修</button>
+          <button type="button" class="tier-btn" data-tier="selected">已选</button>
+        </div>
+
+        <!-- Fine-Grained Elective Sub-Category Chips -->
+        <div class="subcat-row" id="electiveSubTabs" aria-label="选修类型细分筛选"></div>
+
+        <div class="filter-subrow">
+          <div class="filter-checks">
+            <label class="inline-check small">
+              <input type="checkbox" id="toggleHideConflict" />
+              <span>仅看无冲突</span>
+            </label>
+            <label class="inline-check small">
+              <input type="checkbox" id="toggleShowOther" />
+              <span>跨年级/专业</span>
+            </label>
+            <label class="inline-check small" id="week13Wrap" hidden>
+              <input type="checkbox" id="toggleWeek13" />
+              <span>仅13周前结课</span>
+            </label>
+          </div>
+          <div class="fold-controls">
+            <button type="button" class="btn-link" id="btnExpandAll">全部展开</button>
+            <span class="dot">·</span>
+            <button type="button" class="btn-link" id="btnCollapseAll">全部折叠</button>
+          </div>
+        </div>
+
+        <!-- Public Elective Category Caps -->
+        <div class="cap-bar mono" id="capBar"></div>
+      </div>
+
+      <!-- Audit Warnings Banner (if any) -->
+      <div class="audit-banner" id="auditBanner" hidden></div>
+
+      <!-- Course Group Accordion List -->
+      <div class="course-list" id="courseList"></div>
+    </aside>
+
+    <!-- RIGHT PANE: Swiss-Grid Timetable & PNG Export -->
+    <section class="right-pane">
+      <!-- Timetable Toolbar -->
+      <div class="tt-toolbar">
+        <div class="tt-toolbar-left">
+          <span class="tt-title" id="ttViewTitle">当前模拟课表</span>
+
+          <div class="divider-v"></div>
+
+          <div class="selector-group">
+            <span class="field-label">周次</span>
+            <select id="weekSelect" class="select-input select-sm mono">
+              <option value="0">全学期总览</option>
+            </select>
+          </div>
+
+          <label class="inline-check small">
+            <input type="checkbox" id="toggleWeekend" />
+            <span>周末</span>
+          </label>
+        </div>
+
+        <div class="tt-toolbar-right">
+          <div class="tt-metrics mono" id="ttMetrics"></div>
+          <div class="divider-v"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCopyPng">复制图片</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnExportPng">导出高清 PNG</button>
+        </div>
+      </div>
+
+      <!-- Timetable Scroll Canvas -->
+      <div class="tt-scroll" id="ttScroll">
+        <div class="tt-grid-wrap" id="timetableContainer"></div>
+
+        <!-- Unscheduled / Practice Courses Strip -->
+        <div class="unscheduled-strip" id="unscheduledStrip" hidden>
+          <div class="unscheduled-label mono">实践环节 / 非固定常规节次</div>
+          <div class="unscheduled-items" id="unscheduledItems"></div>
+        </div>
+      </div>
+
+      <!-- Selected Course Detail Drawer (Bordered Swiss Drawer, zero shadow) -->
+      <div class="detail-overlay" id="detailOverlay" hidden>
+        <div class="detail-panel" id="detailPanel">
+          <div class="detail-header">
+            <div>
+              <div class="detail-code mono" id="detailCode"></div>
+              <h3 class="detail-title" id="detailTitle"></h3>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnCloseDetail">关闭</button>
+          </div>
+          <div class="detail-body" id="detailBody"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Toast Notification -->
+  <div class="toast mono" id="toast" hidden></div>
+
+  <!-- Scripts (works directly via file:// or http:// with zero build step) -->
+  <script src="data/courses.js"></script>
+  <script src="data/rules.js"></script>
+  <script src="engine/time.js"></script>
+  <script src="engine/constraints.js"></script>
+  <script src="ui/exporter.js"></script>
+  <script src="ui/timetable.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
